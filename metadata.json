@@ -1,0 +1,6 @@
+{
+  "name": "CodePanel — Multi-Agent Code Reviewer",
+  "description": "Full-stack multi-agent code review workbench where parallel Security, Performance, and Readability agents analyze source code, git diffs, and public GitHub pull requests with Judge filtering, deduplicated aggregation, line-level highlighting, token telemetry, and automated code fixing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

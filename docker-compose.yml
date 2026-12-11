@@ -1,0 +1,44 @@
+services:
+  codepanel:
+    image: ${DOCKERHUB_USERNAME:-codepanel}/codepanel:${IMAGE_TAG:-latest}
+    container_name: codepanel-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /app/data
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      DOCKERHUB_USERNAME: ${DOCKERHUB_USERNAME:-}
+      DOCKERHUB_TOKEN: ${DOCKERHUB_TOKEN:-}
+    volumes:
+      # Named persistent volumes preserve review history and exported reports across container rebuilds
+      - codepanel_history:/app/data/history
+      - codepanel_reports:/app/data/reports
+    networks:
+      - codepanel_net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  codepanel_net:
+    name: codepanel-network
+    driver: bridge
+
+volumes:
+  codepanel_history:
+    name: codepanel-history-data
+    driver: local
+  codepanel_reports:
+    name: codepanel-reports-data
+    driver: local
