@@ -245,13 +245,12 @@ const EXCLUDED_DIRS = new Set([
   'node_modules',
   'dist',
   '.git',
-  'data',
   '.aistudio',
   '.next',
   'coverage',
 ]);
 
-const EXCLUDED_PATHS = new Set(['public/assets/aistudio']);
+const EXCLUDED_PATHS = new Set(['data', 'public/assets/aistudio']);
 
 async function collectWorkspaceFiles(
   rootDir: string,
