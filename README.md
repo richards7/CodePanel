@@ -1,5 +1,7 @@
 # CodePanel — All-in-One Multi-Agent Code Reviewer
 
+> **Docker Hub Image:** [`richards7/codepanel:latest`](https://hub.docker.com/r/richards7/codepanel) · **Quick Pull:** `docker pull richards7/codepanel:latest`
+
 CodePanel is a full-stack, polyglot multi-agent code & API review platform powered by **React**, **Express**, **TypeScript**, and the **Gemini API**. Paste source code in any language, unified `git diff` patches, public GitHub Pull Request URLs, or upload an entire project folder to edit files in-place and run a live parallel review pipeline with visual analytics, multi-format aligned report exports, and one-click GitHub & Docker publishing.
 
 ---
@@ -124,7 +126,12 @@ src/
 
 ---
 
-## Docker Containerization (Network & Persistent Volumes)
+## Docker Image (Published on Docker Hub)
+
+The pre-built production container image is publicly available on Docker Hub:
+
+- **Docker Hub:** https://hub.docker.com/r/richards7/codepanel
+- **Image Tag:** `richards7/codepanel:latest`
 
 CodePanel ships with a production multi-stage `Dockerfile` and `docker-compose.yml` configured with:
 - **Custom Bridge Network:** `codepanel-network`
@@ -132,14 +139,30 @@ CodePanel ships with a production multi-stage `Dockerfile` and `docker-compose.y
   - `codepanel_history` → `/app/data/history` (preserves completed review runs)
   - `codepanel_reports` → `/app/data/reports` (preserves exported PDF/DOCX/PPTX/MD reports)
 
-### Build & Push to Docker Hub
+### Pull & Run Directly from Docker Hub
 ```bash
-DOCKERHUB_USERNAME=<your-username> ./scripts/docker-build-push.sh latest
+docker pull richards7/codepanel:latest
+docker network create codepanel-network
+
+docker run -d \
+  --name codepanel-app \
+  --network codepanel-network \
+  -p 3000:3000 \
+  -e GEMINI_API_KEY="YOUR_GEMINI_API_KEY" \
+  -v codepanel_history:/app/data/history \
+  -v codepanel_reports:/app/data/reports \
+  richards7/codepanel:latest
 ```
 
-### Run with Docker Compose
+### Run with Docker Compose (Recommended)
 ```bash
-GEMINI_API_KEY=<your-key> DOCKERHUB_USERNAME=<your-username> docker compose up -d
+GEMINI_API_KEY="YOUR_GEMINI_API_KEY" DOCKERHUB_USERNAME=richards7 docker compose up -d
+```
+
+### Rebuild & Push Updates to Docker Hub
+```bash
+docker build -t richards7/codepanel:latest .
+docker push richards7/codepanel:latest
 ```
 
 Verify container health and mounted volume status:
